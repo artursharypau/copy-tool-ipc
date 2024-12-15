@@ -1,0 +1,59 @@
+#ifndef CMD_ARG_PARSER_H
+#define CMD_ARG_PARSER_H
+
+#include <array>
+#include <string>
+
+class CmdArgsParser
+{
+public:
+    CmdArgsParser(int argc, char* argv[]);
+
+    const std::string& get_source() const
+    {
+        return source;
+    }
+
+    const std::string& get_destination() const
+    {
+        return destination;
+    }
+
+    const std::string& get_shared_memory_name() const
+    {
+        return shared_memory_name;
+    }
+
+private:
+    constexpr static const char delimiter = '=';
+
+    const std::array<std::string, 3> source_tokens = {"source=", "src=", "s="};
+    const std::array<std::string, 3> destination_tokens = {"destination=", "dest=", "d="};
+    const std::array<std::string, 4> shared_memory_name_tokens = {"shared_memory_name=", "shared-memory-name=", "sharedMemoryName=", "smn="};
+
+    std::string source;
+    std::string destination;
+    std::string shared_memory_name;
+
+    template <std::size_t Size>
+    std::string get(const std::string_view arg, const std::array<std::string, Size> tokens) const
+    {
+        std::string output;
+
+        for (size_t i = 0; i < tokens.size(); i++)
+        {
+            if (arg.find(tokens[i]) != std::string::npos)
+            {
+                const std::size_t delimiter_pos = arg.find(delimiter);
+
+                output = arg.substr(delimiter_pos + 1);
+
+                break;
+            }
+        }
+
+        return output;
+    }
+};
+
+#endif
