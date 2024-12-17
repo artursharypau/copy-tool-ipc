@@ -13,5 +13,10 @@ CmdArgsParser::CmdArgsParser(int argc, char* argv[])
         {
             destination = get(argv[i], destination_tokens);
         }
+
+        if (shared_memory_name.empty())
+        {
+            shared_memory_name = get(argv[i], shared_memory_name_tokens);
+        }
     }
 }
