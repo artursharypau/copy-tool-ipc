@@ -1,7 +1,6 @@
 #include "CopyServiceIpc.h"
 
 #include <fstream>
-#include <thread>
 
 using namespace boost::interprocess;
 
@@ -13,11 +12,14 @@ CopyServiceIpc::CopyServiceIpc(SharedMemorySnapshot& memory_snapshot)
 
 void CopyServiceIpc::copy(const std::string& src, const std::string& dest)
 {
-    std::thread producer(&CopyServiceIpc::produce, this, std::cref(src));
-    std::thread consumer(&CopyServiceIpc::consume, this, std::cref(dest));
-
-    producer.join();
-    consumer.join();
+    if (!src.empty())
+    {
+        produce(src);
+    }
+    else if (!dest.empty())
+    {
+        consume(dest);
+    }
 }
 
 void CopyServiceIpc::produce(const std::string& src)
