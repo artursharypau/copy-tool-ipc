@@ -1,8 +1,8 @@
-#include "CircularBufferPool.h"
+#include "BufferPool.h"
 
 #include <stdexcept>
 
-CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj)
+BufferPool::BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj)
     : _pool_capacity(pool_capacity),
       _pool_size(0),
       _pool(shm_obj.get_segment_manager()),
@@ -15,7 +15,7 @@ CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t bu
     }
 }
 
-void CircularBufferPool::release_after_produce()
+void BufferPool::release_after_produce()
 {
     if (is_full())
     {
@@ -26,7 +26,7 @@ void CircularBufferPool::release_after_produce()
     _pool_size = std::min(_pool_size + 1, _pool_capacity);
 }
 
-void CircularBufferPool::release_after_consume()
+void BufferPool::release_after_consume()
 {
     if (is_empty())
     {

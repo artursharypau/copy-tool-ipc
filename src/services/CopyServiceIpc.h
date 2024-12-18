@@ -1,17 +1,12 @@
 #ifndef COPY_SERVICE_IPC_H
 #define COPY_SERVICE_IPC_H
 
-#include <boost/interprocess/managed_shared_memory.hpp>
-#include <boost/interprocess/sync/interprocess_condition.hpp>
-#include <boost/interprocess/sync/interprocess_mutex.hpp>
-#include <string>
-
-#include "../utils/CircularBufferPool.h"
+#include "../utils/SharedMemorySnapshot.h"
 
 class CopyServiceIpc
 {
 public:
-    explicit CopyServiceIpc(CircularBufferPool pool);
+    explicit CopyServiceIpc(SharedMemorySnapshot& memory_snapshot);
 
     void copy(const std::string& src, const std::string& dest);
 
@@ -19,12 +14,11 @@ private:
     void produce(const std::string& src);
     void consume(const std::string& dest);
 
-    CircularBufferPool _buffer_pool;
+    inline void wait_for_capacity();
+    inline void wait_for_filling();
 
-    bool _finished;
-    boost::interprocess::managed_shared_memory _managed_shm;
-    boost::interprocess::interprocess_mutex _mtx;
-    boost::interprocess::interprocess_condition _cv;
+    SharedData* _sharedData;
+    BufferPool* _buffer_pool;
 };
 
 #endif

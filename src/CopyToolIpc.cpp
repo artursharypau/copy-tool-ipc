@@ -1,18 +1,15 @@
 #include "services/CopyServiceIpc.h"
 #include "utils/CmdArgsParser.h"
+#include "utils/SharedMemorySnapshot.h"
 
 using namespace boost::interprocess;
 
 int main(int argc, char* argv[])
 {
     CmdArgsParser parser(argc, argv);
+    SharedMemorySnapshot memory_snapshot(!parser.get_source().empty(), parser.get_shared_memory_name());
 
-    boost::interprocess::shared_memory_object::remove("MySharedMemory");
-
-    managed_shared_memory managed_shm(create_only, "MySharedMemory", 1024 * 1024);
-    CircularBufferPool* buffer_pool = managed_shm.construct<CircularBufferPool>("BufferPool")(10, 256, managed_shm);
-
-    CopyServiceIpc service(*buffer_pool);
+    CopyServiceIpc service(memory_snapshot);
     service.copy(parser.get_source(), parser.get_destination());
 
     return 0;

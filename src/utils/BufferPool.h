@@ -1,14 +1,14 @@
-#ifndef CIRCULAR_BUFFER_POOL_H
-#define CIRCULAR_BUFFER_POOL_H
+#ifndef BUFFER_POOL_H
+#define BUFFER_POOL_H
 
 #include "Buffer.h"
 
 typedef boost::interprocess::allocator<Buffer, boost::interprocess::managed_shared_memory::segment_manager> PoolAllocator;
 
-class CircularBufferPool
+class BufferPool
 {
 public:
-    CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj);
+    BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj);
 
     void release_after_produce();
     void release_after_consume();
