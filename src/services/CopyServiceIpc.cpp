@@ -1,97 +1,27 @@
 #include "CopyServiceIpc.h"
 
-#include <fstream>
+#include "CopyConsumer.h"
+#include "CopyProducer.h"
 
 using namespace boost::interprocess;
 
-CopyServiceIpc::CopyServiceIpc(SharedMemorySnapshot& memory_snapshot)
-    : _sharedData(memory_snapshot.get_shared_data()),
-      _buffer_pool(memory_snapshot.get_buffer_pool())
+CopyServiceIpc::CopyServiceIpc(CmdArgsParser& parser)
+    : _parser(parser)
 {
 }
 
-void CopyServiceIpc::copy(const std::string& src, const std::string& dest)
+void CopyServiceIpc::copy()
 {
-    if (!src.empty())
+    SharedMemoryManager memory_manager(_parser.get_shared_memory_name(), 4096 * 4096);
+
+    if (!_parser.get_source().empty())
     {
-        produce(src);
+        CopyProducer producer(memory_manager);
+        producer.produce(_parser.get_source());
     }
-    else if (!dest.empty())
+    else if (!_parser.get_destination().empty())
     {
-        consume(dest);
+        CopyConsumer consumer(memory_manager);
+        consumer.consume(_parser.get_destination());
     }
-}
-
-void CopyServiceIpc::produce(const std::string& src)
-{
-    std::ifstream file(src, std::ios::binary);
-
-    while (true)
-    {
-        wait_for_capacity();
-
-        Buffer& buffer = _buffer_pool->acquire_for_produce();
-        file.read(buffer.content.data(), buffer.capacity);
-        buffer.size = file.gcount();
-
-        if (buffer.size == 0)
-        {
-            break;
-        }
-
-        {
-            scoped_lock<interprocess_mutex> lock(_sharedData->mutex);
-            _buffer_pool->release_after_produce();
-        }
-
-        _sharedData->condition_var.notify_one();
-    }
-
-    {
-        scoped_lock<interprocess_mutex> lock(_sharedData->mutex);
-        _sharedData->is_produced = true;
-    }
-
-    _sharedData->condition_var.notify_one();
-}
-
-void CopyServiceIpc::consume(const std::string& dest)
-{
-    std::ofstream file(dest, std::ios::binary);
-
-    while (true)
-    {
-        wait_for_filling();
-
-        if (_sharedData->is_produced && _buffer_pool->is_empty())
-        {
-            break;
-        }
-
-        Buffer& buffer = _buffer_pool->acquire_for_consume();
-        file.write(buffer.content.data(), buffer.size);
-
-        {
-            scoped_lock<interprocess_mutex> lock(_sharedData->mutex);
-            _buffer_pool->release_after_consume();
-        }
-
-        _sharedData->condition_var.notify_one();
-    }
-
-    _sharedData->is_consumed = true;
-}
-
-inline void CopyServiceIpc::wait_for_capacity()
-{
-    scoped_lock<interprocess_mutex> lock(_sharedData->mutex);
-    _sharedData->condition_var.wait(lock, [this]
-                                    { return !_buffer_pool->is_full(); });
-}
-
-inline void CopyServiceIpc::wait_for_filling()
-{
-    scoped_lock<interprocess_mutex> lock(_sharedData->mutex);
-    _sharedData->condition_var.wait(lock, [this]
-                                    { return !_buffer_pool->is_empty() || _sharedData->is_produced; });
 }

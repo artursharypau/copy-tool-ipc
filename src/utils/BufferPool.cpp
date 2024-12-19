@@ -2,16 +2,18 @@
 
 #include <stdexcept>
 
-BufferPool::BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj)
+#include "Buffer.h"
+
+BufferPool::BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager)
     : _pool_capacity(pool_capacity),
       _pool_size(0),
-      _pool(shm_obj.get_segment_manager()),
+      _pool(manager),
       _write_index(0),
       _read_index(0)
 {
     for (std::size_t i = 0; i < pool_capacity; ++i)
     {
-        _pool.emplace_back(buffer_capacity, shm_obj.get_segment_manager());
+        _pool.emplace_back(Buffer(buffer_capacity, manager));
     }
 }
 

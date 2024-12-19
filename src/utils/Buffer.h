@@ -14,8 +14,8 @@ public:
     std::size_t capacity;
     boost::interprocess::vector<char, BufferAllocator> content;
 
-    Buffer(std::size_t buffer_capacity, const BufferAllocator& allocator)
-        : size(0), capacity(buffer_capacity), content(allocator)
+    Buffer(std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager)
+        : size(0), capacity(buffer_capacity), content(manager)
     {
         content.resize(capacity);
     }

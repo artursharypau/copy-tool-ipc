@@ -8,7 +8,7 @@ typedef boost::interprocess::allocator<Buffer, boost::interprocess::managed_shar
 class BufferPool
 {
 public:
-    BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory& shm_obj);
+    BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager);
 
     void release_after_produce();
     void release_after_consume();

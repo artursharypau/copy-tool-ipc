@@ -1,15 +1,19 @@
+#ifndef SHARED_SYNC_DATA_H
+#define SHARED_SYNC_DATA_H
+
 #include <boost/interprocess/sync/interprocess_condition.hpp>
 #include <boost/interprocess/sync/interprocess_mutex.hpp>
 
-class SharedData
+class SharedSyncData
 {
 public:
-    SharedData() : is_produced(false), is_consumed(false)
+    SharedSyncData() : is_produced(false)
     {
     }
 
     boost::interprocess::interprocess_mutex mutex;
     boost::interprocess::interprocess_condition condition_var;
     bool is_produced;
-    bool is_consumed;
 };
+
+#endif
