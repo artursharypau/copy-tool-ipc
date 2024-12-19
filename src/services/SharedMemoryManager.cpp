@@ -1,5 +1,6 @@
 #include "SharedMemoryManager.h"
 
+#include <iostream>
 #include <memory>
 
 using namespace boost::interprocess;
@@ -17,14 +18,39 @@ SharedMemoryManager::~SharedMemoryManager()
     }
 }
 
-void SharedMemoryManager::create()
+bool SharedMemoryManager::create()
 {
-    shared_memory_object::remove(_memory_name.c_str());
+    bool result = false;
 
-    _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
+    try
+    {
+        shared_memory_object::remove(_memory_name.c_str());
+        _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
+
+        result = true;
+    }
+    catch (const interprocess_exception& ex)
+    {
+        std::cout << "Unable to create shared memory with name: " << _memory_name << ". " << ex.what() << std::endl;
+    }
+
+    return result;
 }
 
-void SharedMemoryManager::open()
+bool SharedMemoryManager::open()
 {
-    _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
+    bool result = false;
+
+    try
+    {
+        _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
+
+        result = true;
+    }
+    catch (const interprocess_exception& ex)
+    {
+        std::cout << "Unable to open shared memory with name: " << _memory_name << ". " << ex.what() << std::endl;
+    }
+
+    return result;
 }

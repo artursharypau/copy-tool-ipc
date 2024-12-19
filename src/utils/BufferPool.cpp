@@ -32,7 +32,7 @@ void BufferPool::release_after_consume()
 {
     if (is_empty())
     {
-        throw std::out_of_range("buffer is empty");
+        throw std::out_of_range("Buffer is empty");
     }
 
     _read_index = (_read_index + 1) % _pool_capacity;

@@ -3,6 +3,7 @@
 
 #include <boost/interprocess/managed_shared_memory.hpp>
 #include <cstddef>
+#include <iostream>
 #include <memory>
 
 class SharedMemoryManager
@@ -11,8 +12,13 @@ public:
     SharedMemoryManager(const std::string& memory_name, std::size_t memory_size);
     ~SharedMemoryManager();
 
-    void create();
-    void open();
+    SharedMemoryManager(const SharedMemoryManager&) = delete;
+    SharedMemoryManager(SharedMemoryManager&&) = delete;
+    SharedMemoryManager& operator=(const SharedMemoryManager&) = delete;
+    SharedMemoryManager& operator=(SharedMemoryManager&&) = delete;
+
+    bool create();
+    bool open();
 
     boost::interprocess::managed_shared_memory::segment_manager* get_segment_manager()
     {
@@ -32,23 +38,27 @@ public:
     template <class T, class... Args>
     T* construct(const char* name, Args&&... args)
     {
-        if (_memory)
+        if (!_memory)
         {
-            return _memory->construct<T>(name)(std::forward<Args>(args)...);
+            std::cout << "Unable to construct object with name: " << name << " as shared memory is not initialized" << std::endl;
+
+            return nullptr;
         }
 
-        return nullptr;
+        return _memory->construct<T>(name)(std::forward<Args>(args)...);
     }
 
     template <class T>
     T* find(const char* name)
     {
-        if (_memory)
+        if (!_memory)
         {
-            return _memory->find<T>(name).first;
+            std::cout << "Unable to find object with name: " << name << " as shared memory is not initialized" << std::endl;
+
+            return nullptr;
         }
 
-        return nullptr;
+        return _memory->find<T>(name).first;
     }
 
 private:

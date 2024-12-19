@@ -11,11 +11,13 @@ class CopyProducer
 {
 public:
     explicit CopyProducer(SharedMemoryManager& memory_manager);
+    ~CopyProducer();
 
     void produce(const std::string& src);
 
 private:
-    void init();
+    bool init();
+    void internal_produce(const std::string& src, std::ifstream& file);
     void wait_for_capacity();
 
     SharedMemoryManager& _memory_manager;

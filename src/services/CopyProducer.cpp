@@ -1,6 +1,8 @@
 #include "CopyProducer.h"
 
+#include <cstdio>
 #include <fstream>
+#include <iostream>
 
 using namespace boost::interprocess;
 
@@ -9,11 +11,40 @@ CopyProducer::CopyProducer(SharedMemoryManager& memory_manager)
 {
 }
 
+CopyProducer::~CopyProducer()
+{
+    if (_sync_data->is_produced)
+    {
+        _memory_manager.supress_release();
+    }
+    else
+    {
+        _memory_manager.release();
+    }
+}
+
 void CopyProducer::produce(const std::string& src)
 {
-    init();
-    std::ifstream file(src, std::ios::binary);
+    if (!init())
+    {
+        std::cout << "Unable to initialize producer" << std::endl;
 
+        return;
+    }
+
+    std::ifstream file(src, std::ios::binary);
+    if (!file)
+    {
+        std::cout << "Unable to open file: " << src << std::endl;
+
+        return;
+    }
+
+    internal_produce(src, file);
+}
+
+void CopyProducer::internal_produce(const std::string& src, std::ifstream& file)
+{
     while (true)
     {
         wait_for_capacity();
@@ -43,14 +74,19 @@ void CopyProducer::produce(const std::string& src)
     _sync_data->condition_var.notify_one();
 }
 
-void CopyProducer::init()
+bool CopyProducer::init()
 {
-    _memory_manager.create();
+    bool result = false;
 
-    _sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedData");
-    _buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
+    if (_memory_manager.create())
+    {
+        _sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedData");
+        _buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
 
-    _memory_manager.supress_release();
+        result = _sync_data && _buffer_pool;
+    }
+
+    return result;
 }
 
 void CopyProducer::wait_for_capacity()

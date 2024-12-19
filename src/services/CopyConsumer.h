@@ -10,12 +10,14 @@
 class CopyConsumer
 {
 public:
-    CopyConsumer(SharedMemoryManager& memory_manager);
+    explicit CopyConsumer(SharedMemoryManager& memory_manager);
+    ~CopyConsumer();
 
     void consume(const std::string& src);
 
 private:
-    void init();
+    bool init();
+    void internal_consume(const std::string& src, std::ofstream& file);
     void wait_for_filling();
 
     SharedMemoryManager& _memory_manager;

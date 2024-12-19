@@ -1,6 +1,7 @@
 #include "CopyConsumer.h"
 
 #include <fstream>
+#include <iostream>
 
 using namespace boost::interprocess;
 
@@ -9,11 +10,48 @@ CopyConsumer::CopyConsumer(SharedMemoryManager& memory_manager)
 {
 }
 
+CopyConsumer::~CopyConsumer()
+{
+    _memory_manager.release();
+}
+
 void CopyConsumer::consume(const std::string& dest)
 {
-    init();
-    std::ofstream file(dest, std::ios::binary);
+    if (!init())
+    {
+        std::cout << "Unable to initialize consumer" << std::endl;
 
+        return;
+    }
+
+    std::ofstream file(dest, std::ios::binary);
+    if (!file)
+    {
+        std::cout << "Unable to open file: " << dest << std::endl;
+
+        return;
+    }
+
+    internal_consume(dest, file);
+}
+
+bool CopyConsumer::init()
+{
+    bool result = false;
+
+    if (_memory_manager.open())
+    {
+        _sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedData");
+        _buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
+
+        result = _sync_data && _buffer_pool;
+    }
+
+    return result;
+}
+
+void CopyConsumer::internal_consume(const std::string& src, std::ofstream& file)
+{
     while (true)
     {
         wait_for_filling();
@@ -33,16 +71,6 @@ void CopyConsumer::consume(const std::string& dest)
 
         _sync_data->condition_var.notify_one();
     }
-}
-
-void CopyConsumer::init()
-{
-    _memory_manager.open();
-
-    _sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedData");
-    _buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
-
-    _memory_manager.release();
 }
 
 void CopyConsumer::wait_for_filling()
