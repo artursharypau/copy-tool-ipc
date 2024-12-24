@@ -5,10 +5,12 @@
 #include <cstddef>
 #include <memory>
 
+#include "LogService.h"
+
 class SharedMemoryManager
 {
 public:
-    SharedMemoryManager(std::string memory_name, std::size_t memory_size);
+    SharedMemoryManager(LogService& log_service, std::string memory_name, std::size_t memory_size);
     SharedMemoryManager(SharedMemoryManager&&);
     ~SharedMemoryManager();
 
@@ -17,8 +19,8 @@ public:
     SharedMemoryManager(const SharedMemoryManager&) = delete;
     SharedMemoryManager& operator=(const SharedMemoryManager&) = delete;
 
-    bool create();
-    bool open();
+    void create();
+    void open();
 
     boost::interprocess::managed_shared_memory::segment_manager* get_segment_manager()
     {
@@ -59,6 +61,7 @@ public:
 
 private:
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
+    LogService& _log_service;
     std::string _memory_name;
     std::size_t _memory_size;
     bool _release;

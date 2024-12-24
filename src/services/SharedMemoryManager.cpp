@@ -1,17 +1,22 @@
 #include "SharedMemoryManager.h"
 
-#include <iostream>
 #include <memory>
+#include <stdexcept>
 
 using namespace boost::interprocess;
 
-SharedMemoryManager::SharedMemoryManager(std::string memory_name, std::size_t memory_size)
-    : _memory(nullptr), _memory_name(memory_name), _memory_size(memory_size), _release(true)
+SharedMemoryManager::SharedMemoryManager(LogService& log_service, std::string memory_name, std::size_t memory_size)
+    : _memory(nullptr),
+      _log_service(log_service),
+      _memory_name(memory_name),
+      _memory_size(memory_size),
+      _release(true)
 {
 }
 
 SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other)
     : _memory(std::move(other._memory)),
+      _log_service(other._log_service),
       _memory_name(std::move(other._memory_name)),
       _memory_size(other._memory_size),
       _release(other._release)
@@ -26,11 +31,11 @@ SharedMemoryManager::~SharedMemoryManager()
     {
         shared_memory_object::remove(_memory_name.c_str());
 
-        std::cout << "Shared memory with name: " << _memory_name << " released" << std::endl;
+        _log_service.info("Shared memory with name: " + _memory_name + " released");
     }
     else
     {
-        std::cout << "Shared memory with name: " << _memory_name << " was not released due to release suppressing" << std::endl;
+        _log_service.info("Shared memory with name: " + _memory_name + " was not released due to release suppressing");
     }
 }
 
@@ -47,6 +52,7 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     }
 
     _memory = std::move(other._memory);
+    _log_service = other._log_service;
     _memory_name = std::move(other._memory_name);
     _memory_size = other._memory_size;
     _release = other._release;
@@ -57,41 +63,41 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     return *this;
 }
 
-bool SharedMemoryManager::create()
+void SharedMemoryManager::create()
 {
-    bool result = false;
+    if (_memory)
+    {
+        throw std::runtime_error("Shared memory with name: " + _memory_name + " is already created");
+    }
 
     try
     {
         shared_memory_object::remove(_memory_name.c_str());
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
-        result = true;
 
-        std::cout << "Shared memory with name: " << _memory_name << " created" << std::endl;
+        _log_service.info("Shared memory with name: " + _memory_name + " created");
     }
     catch (const interprocess_exception& ex)
     {
-        std::cout << "Unable to create shared memory with name: " << _memory_name << ". " << ex.what() << std::endl;
+        throw std::runtime_error("Unable to create shared memory with name: " + _memory_name + ". Reason: " + ex.what());
     }
-
-    return result;
 }
 
-bool SharedMemoryManager::open()
+void SharedMemoryManager::open()
 {
-    bool result = false;
+    if (_memory)
+    {
+        throw std::runtime_error("Shared memory with name: " + _memory_name + " is already open");
+    }
 
     try
     {
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
-        result = true;
 
-        std::cout << "Shared memory with name: " << _memory_name << " opened" << std::endl;
+        _log_service.info("Shared memory with name: " + _memory_name + " opened");
     }
     catch (const interprocess_exception& ex)
     {
-        std::cout << "Unable to open shared memory with name: " << _memory_name << ". " << ex.what() << std::endl;
+        throw std::runtime_error("Unable to open shared memory with name: " + _memory_name + ". Reason: " + ex.what());
     }
-
-    return result;
 }

@@ -5,12 +5,13 @@
 
 #include "../models/SharedSyncData.h"
 #include "../utils/BufferPool.h"
+#include "LogService.h"
 #include "SharedMemoryManager.h"
 
 class CopyProducer
 {
 public:
-    explicit CopyProducer(SharedMemoryManager& memory_manager);
+    explicit CopyProducer(SharedMemoryManager& memory_manager, LogService& log_service);
     ~CopyProducer();
 
     void produce(const std::string& src);
@@ -24,6 +25,7 @@ private:
     void mark_as_produced();
 
     SharedMemoryManager& _memory_manager;
+    LogService& _log_service;
     SharedSyncData* _sync_data;
     BufferPool* _buffer_pool;
     bool _should_cancel;

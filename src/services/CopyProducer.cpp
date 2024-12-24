@@ -8,8 +8,8 @@
 
 using namespace boost::interprocess;
 
-CopyProducer::CopyProducer(SharedMemoryManager& memory_manager)
-    : _memory_manager(memory_manager), _sync_data(nullptr), _buffer_pool(nullptr), _should_cancel(false)
+CopyProducer::CopyProducer(SharedMemoryManager& memory_manager, LogService& log_service)
+    : _memory_manager(memory_manager), _log_service(log_service), _sync_data(nullptr), _buffer_pool(nullptr), _should_cancel(false)
 {
 }
 
@@ -35,7 +35,7 @@ void CopyProducer::produce(const std::string& src)
     std::ifstream file(src, std::ios::binary);
     if (!file)
     {
-        std::cout << "Unable to open file: " << src << std::endl;
+        _log_service.error("Unable to open file: " + src);
 
         return;
     }
@@ -51,26 +51,22 @@ void CopyProducer::produce(const std::string& src)
 
 bool CopyProducer::init()
 {
-    if (!_memory_manager.create())
-    {
-        std::cout << "Unable to initialize producer" << std::endl;
-
-        return false;
-    }
+    bool result = false;
 
     try
     {
+        _memory_manager.create();
         _sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedSyncData");
         _buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
 
-        return true;
+        result = true;
     }
     catch (std::runtime_error& ex)
     {
-        std::cout << "Unable to initialize producer: " << ex.what() << std::endl;
+        _log_service.error("Unable to initialize producer. " + std::string(ex.what()));
     }
 
-    return false;
+    return result;
 }
 
 void CopyProducer::run_cancellation_handler()
@@ -93,7 +89,7 @@ void CopyProducer::internal_produce(const std::string& src, std::ifstream& file)
 
         if (_should_cancel)
         {
-            std::cout << "Producer is cancelled due to timeout" << std::endl;
+            _log_service.info("Producer is cancelled due to timeout");
             break;
         }
 

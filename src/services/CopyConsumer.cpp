@@ -5,8 +5,8 @@
 
 using namespace boost::interprocess;
 
-CopyConsumer::CopyConsumer(SharedMemoryManager& memory_manager)
-    : _memory_manager(memory_manager), _sync_data(nullptr), _buffer_pool(nullptr)
+CopyConsumer::CopyConsumer(SharedMemoryManager& memory_manager, LogService& log_service)
+    : _memory_manager(memory_manager), _log_service(log_service), _sync_data(nullptr), _buffer_pool(nullptr)
 {
 }
 
@@ -25,7 +25,7 @@ void CopyConsumer::consume(const std::string& dest)
     std::ofstream file(dest, std::ios::binary);
     if (!file)
     {
-        std::cout << "Unable to open file: " << dest << std::endl;
+        _log_service.error("Unable to open file: " + dest);
 
         return;
     }
@@ -36,26 +36,22 @@ void CopyConsumer::consume(const std::string& dest)
 
 bool CopyConsumer::init()
 {
-    if (!_memory_manager.open())
-    {
-        std::cout << "Unable to initialize consumer" << std::endl;
-
-        return false;
-    }
+    bool result = false;
 
     try
     {
+        _memory_manager.open();
         _sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedSyncData");
         _buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
 
-        return true;
+        result = true;
     }
     catch (std::runtime_error& ex)
     {
-        std::cout << "Unable to initialize consumer: " << ex.what() << std::endl;
+        _log_service.error("Unable to initialize consumer. " + std::string(ex.what()));
     }
 
-    return false;
+    return result;
 }
 
 void CopyConsumer::mark_as_created()
