@@ -29,8 +29,6 @@ void CopyProducer::produce(const std::string& src)
 {
     if (!init())
     {
-        std::cout << "Unable to initialize producer" << std::endl;
-
         return;
     }
 
@@ -53,17 +51,26 @@ void CopyProducer::produce(const std::string& src)
 
 bool CopyProducer::init()
 {
-    bool result = false;
+    if (!_memory_manager.create())
+    {
+        std::cout << "Unable to initialize producer" << std::endl;
 
-    if (_memory_manager.create())
+        return false;
+    }
+
+    try
     {
         _sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedSyncData");
         _buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
 
-        result = _sync_data && _buffer_pool;
+        return true;
+    }
+    catch (std::runtime_error& ex)
+    {
+        std::cout << "Unable to initialize producer: " << ex.what() << std::endl;
     }
 
-    return result;
+    return false;
 }
 
 void CopyProducer::run_cancellation_handler()

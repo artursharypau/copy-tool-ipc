@@ -19,8 +19,6 @@ void CopyConsumer::consume(const std::string& dest)
 {
     if (!init())
     {
-        std::cout << "Unable to initialize consumer" << std::endl;
-
         return;
     }
 
@@ -38,17 +36,26 @@ void CopyConsumer::consume(const std::string& dest)
 
 bool CopyConsumer::init()
 {
-    bool result = false;
+    if (!_memory_manager.open())
+    {
+        std::cout << "Unable to initialize consumer" << std::endl;
 
-    if (_memory_manager.open())
+        return false;
+    }
+
+    try
     {
         _sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedSyncData");
         _buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
 
-        result = _sync_data && _buffer_pool;
+        return true;
+    }
+    catch (std::runtime_error& ex)
+    {
+        std::cout << "Unable to initialize consumer: " << ex.what() << std::endl;
     }
 
-    return result;
+    return false;
 }
 
 void CopyConsumer::mark_as_created()
