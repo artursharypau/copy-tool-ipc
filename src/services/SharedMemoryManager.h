@@ -9,13 +9,14 @@
 class SharedMemoryManager
 {
 public:
-    SharedMemoryManager(const std::string& memory_name, std::size_t memory_size);
+    SharedMemoryManager(std::string memory_name, std::size_t memory_size);
+    SharedMemoryManager(SharedMemoryManager&&);
     ~SharedMemoryManager();
 
+    SharedMemoryManager& operator=(SharedMemoryManager&&);
+
     SharedMemoryManager(const SharedMemoryManager&) = delete;
-    SharedMemoryManager(SharedMemoryManager&&) = delete;
     SharedMemoryManager& operator=(const SharedMemoryManager&) = delete;
-    SharedMemoryManager& operator=(SharedMemoryManager&&) = delete;
 
     bool create();
     bool open();
@@ -63,7 +64,7 @@ public:
 
 private:
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
-    const std::string& _memory_name;
+    std::string _memory_name;
     std::size_t _memory_size;
     bool _release;
 };
