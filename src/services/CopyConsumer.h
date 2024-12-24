@@ -17,8 +17,11 @@ public:
 
 private:
     bool init();
+    void mark_as_created();
     void internal_consume(const std::string& src, std::ofstream& file);
     void wait_for_filling();
+    bool should_stop_consuming() const;
+    void consume_buffer(std::ofstream& file);
 
     SharedMemoryManager& _memory_manager;
     SharedSyncData* _sync_data;

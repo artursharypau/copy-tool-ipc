@@ -23,7 +23,7 @@ public:
 
     boost::interprocess::managed_shared_memory::segment_manager* get_segment_manager()
     {
-        return _memory->get_segment_manager();
+        return _memory ? _memory->get_segment_manager() : nullptr;
     }
 
     void release()
