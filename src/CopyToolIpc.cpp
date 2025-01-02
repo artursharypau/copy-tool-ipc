@@ -1,13 +1,13 @@
 #include "services/CopyServiceIpc.h"
-#include "services/LogService.h"
 #include "utils/CmdArgsParser.h"
+#include "utils/Logger.h"
 
 int main(int argc, char* argv[])
 {
     CmdArgsParser parser(argc, argv);
-    LogService log_service;
+    Logger logger;
 
-    CopyServiceIpc service(parser, log_service);
+    CopyServiceIpc service(parser, logger);
     service.copy();
 
     return 0;

@@ -1,10 +1,10 @@
-#ifndef LOG_SERVICE_H
-#define LOG_SERVICE_H
+#ifndef LOGGER_H
+#define LOGGER_H
 
 #include <iostream>
 #include <string>
 
-class LogService
+class Logger
 {
 public:
     void info(const std::string& message)

@@ -2,18 +2,18 @@
 #define COPY_SERVICE_IPC_H
 
 #include "../utils/CmdArgsParser.h"
-#include "LogService.h"
+#include "../utils/Logger.h"
 
 class CopyServiceIpc
 {
 public:
-    CopyServiceIpc(CmdArgsParser& parser, LogService& log_service);
+    CopyServiceIpc(CmdArgsParser& parser, Logger& logger);
 
     void copy();
 
 private:
     CmdArgsParser& _parser;
-    LogService& _log_service;
+    Logger& _logger;
 };
 
 #endif

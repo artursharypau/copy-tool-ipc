@@ -8,8 +8,8 @@
 
 using namespace boost::interprocess;
 
-CopyProducer::CopyProducer(SharedMemoryManager& memory_manager, LogService& log_service)
-    : _memory_manager(memory_manager), _log_service(log_service), _sync_data(nullptr), _buffer_pool(nullptr), _should_cancel(false)
+CopyProducer::CopyProducer(SharedMemoryManager& memory_manager, Logger& logger)
+    : _memory_manager(memory_manager), _logger(logger), _sync_data(nullptr), _buffer_pool(nullptr), _should_cancel(false)
 {
 }
 
@@ -35,7 +35,7 @@ void CopyProducer::produce(const std::string& src)
     std::ifstream file(src, std::ios::binary);
     if (!file)
     {
-        _log_service.error("Unable to open file: " + src);
+        _logger.error("Unable to open file: " + src);
 
         return;
     }
@@ -63,7 +63,7 @@ bool CopyProducer::init()
     }
     catch (std::runtime_error& ex)
     {
-        _log_service.error("Unable to initialize producer. " + std::string(ex.what()));
+        _logger.error("Unable to initialize producer. " + std::string(ex.what()));
     }
 
     return result;
@@ -89,7 +89,7 @@ void CopyProducer::internal_produce(const std::string& src, std::ifstream& file)
 
         if (_should_cancel)
         {
-            _log_service.info("Producer is cancelled due to timeout");
+            _logger.info("Producer is cancelled due to timeout");
             break;
         }
 

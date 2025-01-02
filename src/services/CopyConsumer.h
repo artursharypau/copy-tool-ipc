@@ -5,13 +5,13 @@
 
 #include "../models/SharedSyncData.h"
 #include "../utils/BufferPool.h"
-#include "LogService.h"
+#include "../utils/Logger.h"
 #include "SharedMemoryManager.h"
 
 class CopyConsumer
 {
 public:
-    explicit CopyConsumer(SharedMemoryManager& memory_manager, LogService& log_service);
+    explicit CopyConsumer(SharedMemoryManager& memory_manager, Logger& logger);
     ~CopyConsumer();
 
     void consume(const std::string& src);
@@ -25,7 +25,7 @@ private:
     void consume_buffer(std::ofstream& file);
 
     SharedMemoryManager& _memory_manager;
-    LogService& _log_service;
+    Logger& _logger;
     SharedSyncData* _sync_data;
     BufferPool* _buffer_pool;
 };

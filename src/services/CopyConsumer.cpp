@@ -5,8 +5,8 @@
 
 using namespace boost::interprocess;
 
-CopyConsumer::CopyConsumer(SharedMemoryManager& memory_manager, LogService& log_service)
-    : _memory_manager(memory_manager), _log_service(log_service), _sync_data(nullptr), _buffer_pool(nullptr)
+CopyConsumer::CopyConsumer(SharedMemoryManager& memory_manager, Logger& logger)
+    : _memory_manager(memory_manager), _logger(logger), _sync_data(nullptr), _buffer_pool(nullptr)
 {
 }
 
@@ -25,7 +25,7 @@ void CopyConsumer::consume(const std::string& dest)
     std::ofstream file(dest, std::ios::binary);
     if (!file)
     {
-        _log_service.error("Unable to open file: " + dest);
+        _logger.error("Unable to open file: " + dest);
 
         return;
     }
@@ -48,7 +48,7 @@ bool CopyConsumer::init()
     }
     catch (std::runtime_error& ex)
     {
-        _log_service.error("Unable to initialize consumer. " + std::string(ex.what()));
+        _logger.error("Unable to initialize consumer. " + std::string(ex.what()));
     }
 
     return result;
