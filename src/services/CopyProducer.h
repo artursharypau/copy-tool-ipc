@@ -19,9 +19,8 @@ public:
     }
 
 private:
-    void run_cancellation_handler();
     void internal_produce(const std::string& src, std::ifstream& file);
-    void wait_for_capacity();
+    bool wait_for_capacity();
     bool produce_buffer(std::ifstream& file);
     void mark_as_produced();
 

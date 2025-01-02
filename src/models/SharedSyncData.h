@@ -7,14 +7,13 @@
 class SharedSyncData
 {
 public:
-    SharedSyncData() : is_produced(false), is_consumer_created(false)
+    SharedSyncData() : is_produced(false)
     {
     }
 
     boost::interprocess::interprocess_mutex mutex;
     boost::interprocess::interprocess_condition condition_var;
     bool is_produced;
-    bool is_consumer_created;
 };
 
 #endif

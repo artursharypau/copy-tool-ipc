@@ -54,7 +54,16 @@ void CopyServiceIpc::produce()
     }
 
     producer.value().produce(_parser.get_source());
-    _release = !producer.value().is_successful();
+
+    if (producer.value().is_successful())
+    {
+        _release = false;
+        _logger.info("Production completed successfully");
+    }
+    else
+    {
+        _logger.info("Production completed unsuccessfully");
+    }
 }
 
 std::optional<CopyProducer> CopyServiceIpc::create_producer()
@@ -87,7 +96,16 @@ void CopyServiceIpc::consume()
     }
 
     consumer.value().consume(_parser.get_destination());
-    _release = true;
+
+    if (consumer.value().is_successful())
+    {
+        _release = true;
+        _logger.info("Consumption completed successfully");
+    }
+    else
+    {
+        _logger.info("Consumption completed unsuccessfully");
+    }
 }
 
 std::optional<CopyConsumer> CopyServiceIpc::create_consumer()

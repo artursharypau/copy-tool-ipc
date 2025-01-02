@@ -72,6 +72,7 @@ void SharedMemoryManager::create()
 
     try
     {
+        shared_memory_object::remove(_memory_name.c_str());
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
 
         _logger.info("Shared memory with name: " + _memory_name + " created");
