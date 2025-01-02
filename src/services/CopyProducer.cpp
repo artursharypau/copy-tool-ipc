@@ -76,7 +76,7 @@ bool CopyProducer::produce_buffer(std::ifstream& file)
     file.read(buffer.content.data(), buffer.capacity);
     buffer.size = file.gcount();
 
-    if (file.fail() && file.bad())
+    if (file.fail())
     {
         _logger.error("Error while reading file");
 

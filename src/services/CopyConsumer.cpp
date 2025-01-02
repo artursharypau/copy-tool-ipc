@@ -41,7 +41,7 @@ void CopyConsumer::internal_consume(const std::string& src, std::ofstream& file)
             break;
         }
 
-        if (consume_buffer(file))
+        if (!consume_buffer(file))
         {
             break;
         }
@@ -65,7 +65,7 @@ bool CopyConsumer::consume_buffer(std::ofstream& file)
     Buffer& buffer = _buffer_pool->acquire_for_consume();
     file.write(buffer.content.data(), buffer.size);
 
-    if (file.fail() && file.bad())
+    if (file.fail())
     {
         _logger.error("Error while writing to file");
 
