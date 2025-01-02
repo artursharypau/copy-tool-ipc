@@ -7,8 +7,8 @@
 
 using namespace boost::interprocess;
 
-CopyProducer::CopyProducer(Logger& logger, SharedSyncData* sync_data, BufferPool* buffer_pool)
-    : _logger(logger), _sync_data(sync_data), _buffer_pool(buffer_pool), _is_cancelled(false)
+CopyProducer::CopyProducer(SharedSyncData* sync_data, BufferPool* buffer_pool)
+    : _sync_data(sync_data), _buffer_pool(buffer_pool)
 {
 }
 
@@ -17,9 +17,7 @@ void CopyProducer::produce(const std::string& src)
     std::ifstream file(src, std::ios::binary);
     if (!file)
     {
-        _logger.error("Unable to open file: " + src);
-
-        return;
+        throw std::runtime_error("Unable to open file: " + src);
     }
 
     internal_produce(src, file);
@@ -32,13 +30,10 @@ void CopyProducer::internal_produce(const std::string& src, std::ifstream& file)
     {
         if (!wait_for_capacity())
         {
-            _is_cancelled = true;
-            _logger.info("Producer is cancelled due to timeout");
-
-            break;
+            throw std::runtime_error("Producer is cancelled due to timeout");
         }
 
-        if (!produce_buffer(file))
+        if (!produce_buffer(src, file))
         {
             break;
         }
@@ -53,20 +48,19 @@ bool CopyProducer::wait_for_capacity()
                                               { return !_buffer_pool->is_full(); });
 }
 
-bool CopyProducer::produce_buffer(std::ifstream& file)
+bool CopyProducer::produce_buffer(const std::string& src, std::ifstream& file)
 {
     Buffer& buffer = _buffer_pool->acquire_for_produce();
     file.read(buffer.content.data(), buffer.capacity);
     buffer.size = file.gcount();
 
-    if (file.eof())
+    if (file.fail() && !file.eof())
     {
-        return false;
+        throw std::runtime_error("Error while reading file: " + src);
     }
-    else if (file.fail())
-    {
-        _logger.error("Error while reading file");
 
+    if (buffer.size == 0)
+    {
         return false;
     }
 

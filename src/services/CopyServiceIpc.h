@@ -1,8 +1,6 @@
 #ifndef COPY_SERVICE_IPC_H
 #define COPY_SERVICE_IPC_H
 
-#include <optional>
-
 #include "../utils/CmdArgsParser.h"
 #include "../utils/Logger.h"
 #include "CopyConsumer.h"
@@ -17,9 +15,9 @@ public:
 
     void copy();
     void produce();
-    std::optional<CopyProducer> create_producer();
+    CopyProducer create_producer();
     void consume();
-    std::optional<CopyConsumer> create_consumer();
+    CopyConsumer create_consumer();
 
 private:
     SharedMemoryManager _memory_manager;

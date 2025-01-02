@@ -1,7 +1,5 @@
 #include "CopyServiceIpc.h"
 
-#include <optional>
-
 #include "CopyConsumer.h"
 #include "CopyProducer.h"
 
@@ -31,10 +29,12 @@ void CopyServiceIpc::copy()
 {
     if (!_parser.get_source().empty())
     {
+        _logger.info("Start as producer");
         produce();
     }
     else if (!_parser.get_destination().empty())
     {
+        _logger.info("Start as consumer");
         consume();
     }
     else
@@ -45,84 +45,54 @@ void CopyServiceIpc::copy()
 
 void CopyServiceIpc::produce()
 {
-    _logger.info("Start as producer");
-
-    std::optional<CopyProducer> producer = create_producer();
-    if (!producer.has_value())
+    try
     {
-        return;
-    }
+        CopyProducer producer = create_producer();
+        producer.produce(_parser.get_source());
 
-    producer.value().produce(_parser.get_source());
-
-    if (producer.value().is_successful())
-    {
         _release = false;
         _logger.info("Production completed successfully");
     }
-    else
+    catch (std::runtime_error& ex)
     {
-        _logger.info("Production completed unsuccessfully");
+        _release = true;
+        _logger.error("Production completed unsuccessfully. " + std::string(ex.what()));
     }
 }
 
-std::optional<CopyProducer> CopyServiceIpc::create_producer()
+CopyProducer CopyServiceIpc::create_producer()
 {
-    try
-    {
-        _memory_manager.create();
+    _memory_manager.create();
 
-        SharedSyncData* sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedSyncData");
-        BufferPool* buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
+    SharedSyncData* sync_data = _memory_manager.construct<SharedSyncData>("CopyToolIpc_SharedSyncData");
+    BufferPool* buffer_pool = _memory_manager.construct<BufferPool>("CopyToolIpc_BufferPool", 32, 1024, _memory_manager.get_segment_manager());
 
-        return CopyProducer(_logger, sync_data, buffer_pool);
-    }
-    catch (std::runtime_error& ex)
-    {
-        _logger.error("Unable to create producer. " + std::string(ex.what()));
-
-        return std::nullopt;
-    }
+    return CopyProducer(sync_data, buffer_pool);
 }
 
 void CopyServiceIpc::consume()
 {
-    _logger.info("Start as consumer");
-
-    std::optional<CopyConsumer> consumer = create_consumer();
-    if (!consumer.has_value())
+    try
     {
-        return;
-    }
+        CopyConsumer consumer = create_consumer();
+        consumer.consume(_parser.get_destination());
 
-    consumer.value().consume(_parser.get_destination());
-
-    if (consumer.value().is_successful())
-    {
         _release = true;
         _logger.info("Consumption completed successfully");
     }
-    else
+    catch (std::runtime_error& ex)
     {
-        _logger.info("Consumption completed unsuccessfully");
+        _release = false;
+        _logger.info("Consumption completed unsuccessfully. " + std::string(ex.what()));
     }
 }
 
-std::optional<CopyConsumer> CopyServiceIpc::create_consumer()
+CopyConsumer CopyServiceIpc::create_consumer()
 {
-    try
-    {
-        _memory_manager.open();
+    _memory_manager.open();
 
-        SharedSyncData* sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedSyncData");
-        BufferPool* buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
+    SharedSyncData* sync_data = _memory_manager.find<SharedSyncData>("CopyToolIpc_SharedSyncData");
+    BufferPool* buffer_pool = _memory_manager.find<BufferPool>("CopyToolIpc_BufferPool");
 
-        return CopyConsumer(_logger, sync_data, buffer_pool);
-    }
-    catch (std::runtime_error& ex)
-    {
-        _logger.error("Unable to create consumer. " + std::string(ex.what()));
-
-        return std::nullopt;
-    }
+    return CopyConsumer(sync_data, buffer_pool);
 }
