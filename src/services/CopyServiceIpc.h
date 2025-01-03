@@ -1,8 +1,8 @@
 #ifndef COPY_SERVICE_IPC_H
 #define COPY_SERVICE_IPC_H
 
-#include "../utils/CmdArgsParser.h"
-#include "../utils/Logger.h"
+#include <string>
+
 #include "CopyConsumer.h"
 #include "CopyProducer.h"
 #include "SharedMemoryManager.h"
@@ -10,19 +10,17 @@
 class CopyServiceIpc
 {
 public:
-    CopyServiceIpc(CmdArgsParser& parser, Logger& logger);
+    explicit CopyServiceIpc(const std::string& shared_memory_name);
     ~CopyServiceIpc();
 
-    void copy();
-    void produce();
+    void copy(const std::string& source, const std::string& destination);
+    void produce(const std::string& source);
+    void consume(const std::string& destination);
     CopyProducer create_producer();
-    void consume();
     CopyConsumer create_consumer();
 
 private:
     SharedMemoryManager _memory_manager;
-    CmdArgsParser& _parser;
-    Logger& _logger;
     bool _release;
 };
 

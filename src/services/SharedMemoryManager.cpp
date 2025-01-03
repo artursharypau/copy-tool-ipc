@@ -3,11 +3,12 @@
 #include <memory>
 #include <stdexcept>
 
+#include "../utils/Logger.h"
+
 using namespace boost::interprocess;
 
-SharedMemoryManager::SharedMemoryManager(Logger& logger, std::string memory_name, std::size_t memory_size)
+SharedMemoryManager::SharedMemoryManager(std::string memory_name, std::size_t memory_size)
     : _memory(nullptr),
-      _logger(logger),
       _memory_name(memory_name),
       _memory_size(memory_size),
       _release(true)
@@ -16,7 +17,6 @@ SharedMemoryManager::SharedMemoryManager(Logger& logger, std::string memory_name
 
 SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other)
     : _memory(std::move(other._memory)),
-      _logger(other._logger),
       _memory_name(std::move(other._memory_name)),
       _memory_size(other._memory_size),
       _release(other._release)
@@ -31,11 +31,11 @@ SharedMemoryManager::~SharedMemoryManager()
     {
         shared_memory_object::remove(_memory_name.c_str());
 
-        _logger.info("Shared memory with name: " + _memory_name + " released");
+        Logger::info("Shared memory with name: " + _memory_name + " released");
     }
     else
     {
-        _logger.info("Shared memory with name: " + _memory_name + " was not released due to release suppressing");
+        Logger::info("Shared memory with name: " + _memory_name + " was not released due to release suppressing");
     }
 }
 
@@ -52,7 +52,6 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     }
 
     _memory = std::move(other._memory);
-    _logger = other._logger;
     _memory_name = std::move(other._memory_name);
     _memory_size = other._memory_size;
     _release = other._release;
@@ -75,7 +74,7 @@ void SharedMemoryManager::create()
         shared_memory_object::remove(_memory_name.c_str());
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
 
-        _logger.info("Shared memory with name: " + _memory_name + " created");
+        Logger::info("Shared memory with name: " + _memory_name + " created");
     }
     catch (const interprocess_exception& ex)
     {
@@ -94,7 +93,7 @@ void SharedMemoryManager::open()
     {
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
 
-        _logger.info("Shared memory with name: " + _memory_name + " opened");
+        Logger::info("Shared memory with name: " + _memory_name + " opened");
     }
     catch (const interprocess_exception& ex)
     {

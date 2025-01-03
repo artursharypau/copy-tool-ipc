@@ -5,12 +5,10 @@
 #include <cstddef>
 #include <memory>
 
-#include "../utils/Logger.h"
-
 class SharedMemoryManager
 {
 public:
-    SharedMemoryManager(Logger& logger, std::string memory_name, std::size_t memory_size);
+    SharedMemoryManager(std::string memory_name, std::size_t memory_size);
     SharedMemoryManager(SharedMemoryManager&&);
     ~SharedMemoryManager();
 
@@ -61,7 +59,6 @@ public:
 
 private:
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
-    Logger& _logger;
     std::string _memory_name;
     std::size_t _memory_size;
     bool _release;
