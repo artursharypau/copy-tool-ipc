@@ -1,5 +1,6 @@
 #include "SharedMemoryManager.h"
 
+#include <cstddef>
 #include <memory>
 #include <stdexcept>
 
@@ -11,7 +12,8 @@ SharedMemoryManager::SharedMemoryManager(std::string memory_name, std::size_t me
     : _memory(nullptr),
       _memory_name(memory_name),
       _memory_size(memory_size),
-      _release(true)
+      _counter(nullptr),
+      _is_memory_open(nullptr)
 {
 }
 
@@ -19,23 +21,30 @@ SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other)
     : _memory(std::move(other._memory)),
       _memory_name(std::move(other._memory_name)),
       _memory_size(other._memory_size),
-      _release(other._release)
+      _counter(other._counter)
 {
     other._memory = nullptr;
     other._memory_size = 0;
+    other._counter = nullptr;
+    other._is_memory_open = nullptr;
 }
 
 SharedMemoryManager::~SharedMemoryManager()
 {
-    if (_memory && _release)
+    if (_memory && _counter)
     {
-        shared_memory_object::remove(_memory_name.c_str());
+        if (*_counter == 1)
+        {
+            shared_memory_object::remove(_memory_name.c_str());
 
-        Logger::info("Shared memory with name: " + _memory_name + " released");
-    }
-    else
-    {
-        Logger::info("Shared memory with name: " + _memory_name + " was not released due to release suppressing");
+            Logger::info("Shared memory with name: " + _memory_name + " released");
+        }
+        else
+        {
+            --(*_counter);
+
+            Logger::info("Shared memory with name: " + _memory_name + " was not released. Memory counter: " + std::to_string(*_counter));
+        }
     }
 }
 
@@ -54,10 +63,13 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     _memory = std::move(other._memory);
     _memory_name = std::move(other._memory_name);
     _memory_size = other._memory_size;
-    _release = other._release;
+    _counter = other._counter;
+    _is_memory_open = other._is_memory_open;
 
     other._memory = nullptr;
     other._memory_size = 0;
+    other._counter = nullptr;
+    other._is_memory_open = nullptr;
 
     return *this;
 }
@@ -72,7 +84,10 @@ void SharedMemoryManager::create()
     try
     {
         shared_memory_object::remove(_memory_name.c_str());
+
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
+        _counter = construct<unsigned int>(_counter_name, 1);
+        _is_memory_open = construct<bool>(_is_memory_open_name, false);
 
         Logger::info("Shared memory with name: " + _memory_name + " created");
     }
@@ -92,6 +107,20 @@ void SharedMemoryManager::open()
     try
     {
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
+        _counter = find<unsigned int>(_counter_name);
+        _is_memory_open = find<bool>(_is_memory_open_name);
+
+        if (*_is_memory_open)
+        {
+            _memory = nullptr;
+            _counter = nullptr;
+            _is_memory_open = nullptr;
+
+            throw std::runtime_error("Shared memory: " + _memory_name + " is already open by another process");
+        }
+
+        ++(*_counter);
+        *_is_memory_open = true;
 
         Logger::info("Shared memory with name: " + _memory_name + " opened");
     }

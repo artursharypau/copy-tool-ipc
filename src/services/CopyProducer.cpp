@@ -44,7 +44,7 @@ bool CopyProducer::wait_for_capacity()
 {
     scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
 
-    return _sync_data->condition_var.wait_for(lock, std::chrono::milliseconds(5000), [this]
+    return _sync_data->condition_var.wait_for(lock, std::chrono::milliseconds(30000), [this]
                                               { return !_buffer_pool->is_full(); });
 }
 

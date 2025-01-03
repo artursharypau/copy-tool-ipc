@@ -1,6 +1,7 @@
 #include "CopyConsumer.h"
 
 #include <chrono>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 
@@ -44,7 +45,7 @@ bool CopyConsumer::wait_for_filling()
 {
     scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
 
-    return _sync_data->condition_var.wait_for(lock, std::chrono::milliseconds(5000), [this]
+    return _sync_data->condition_var.wait_for(lock, std::chrono::milliseconds(30000), [this]
                                               { return !_buffer_pool->is_empty() || _sync_data->is_produced; });
 }
 
