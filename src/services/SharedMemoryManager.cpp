@@ -12,8 +12,7 @@ SharedMemoryManager::SharedMemoryManager(std::string memory_name, std::size_t me
     : _memory(nullptr),
       _memory_name(memory_name),
       _memory_size(memory_size),
-      _counter(nullptr),
-      _is_memory_open(nullptr)
+      _counter(nullptr)
 {
 }
 
@@ -26,12 +25,11 @@ SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other)
     other._memory = nullptr;
     other._memory_size = 0;
     other._counter = nullptr;
-    other._is_memory_open = nullptr;
 }
 
 SharedMemoryManager::~SharedMemoryManager()
 {
-    if (_memory && _counter)
+    if (_memory)
     {
         if (*_counter == 1)
         {
@@ -64,12 +62,10 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     _memory_name = std::move(other._memory_name);
     _memory_size = other._memory_size;
     _counter = other._counter;
-    _is_memory_open = other._is_memory_open;
 
     other._memory = nullptr;
     other._memory_size = 0;
     other._counter = nullptr;
-    other._is_memory_open = nullptr;
 
     return *this;
 }
@@ -84,7 +80,7 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
  * The method performs the following steps:
  * 1. Removes any existing shared memory segment with the same name.
  * 2. Creates a new shared memory segment.
- * 3. Constructs a counter and a flag to indicate if the memory is open in readonly mode.
+ * 3. Constructs a counter of shared memory users.
  */
 void SharedMemoryManager::create()
 {
@@ -99,7 +95,6 @@ void SharedMemoryManager::create()
 
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
         _counter = construct<unsigned int>(_counter_name, 1);
-        _is_memory_open = construct<bool>(_is_memory_open_name, false);
 
         Logger::info("Shared memory with name: " + _memory_name + " created");
     }
@@ -114,12 +109,11 @@ void SharedMemoryManager::create()
  *
  * This method opens a shared memory segment with the specified name.
  *
- * @throws std::runtime_error If the shared memory segment is already initialized, if the shared memory segment is already open by another process, or if there is an error during opening.
+ * @throws std::runtime_error If the shared memory segment is already initialized or if there is an error during opening.
  *
  * The method performs the following steps:
  * 1. Opens the shared memory segment.
- * 2. Finds the counter and the flag to indicate if the memory is open in readonly mode.
- * 3. Increments the counter and sets the flag to true.
+ * 2. Finds and increments the counter.
  */
 void SharedMemoryManager::open()
 {
@@ -132,19 +126,7 @@ void SharedMemoryManager::open()
     {
         _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
         _counter = find<unsigned int>(_counter_name);
-        _is_memory_open = find<bool>(_is_memory_open_name);
-
-        if (*_is_memory_open)
-        {
-            _memory = nullptr;
-            _counter = nullptr;
-            _is_memory_open = nullptr;
-
-            throw std::runtime_error("Shared memory: " + _memory_name + " is already open by another process");
-        }
-
         ++(*_counter);
-        *_is_memory_open = true;
 
         Logger::info("Shared memory with name: " + _memory_name + " opened");
     }

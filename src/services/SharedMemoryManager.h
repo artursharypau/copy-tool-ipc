@@ -74,13 +74,11 @@ public:
 
 private:
     static constexpr char _counter_name[] = "COPY_TOOL_IPC_SHARED_MEMORY_COUNTER";
-    static constexpr char _is_memory_open_name[] = "COPY_TOOL_IPC_IS_SHARED_MEMORY_OPEN";
 
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
     std::string _memory_name;
     std::size_t _memory_size;
     unsigned int* _counter;
-    bool* _is_memory_open;
 };
 
 #endif

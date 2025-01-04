@@ -62,10 +62,10 @@ void CopyServiceIpc::consume(const std::string& destination)
 /**
  * @brief Creates a CopyProducer instance.
  *
- * This method initializes the memory manager, constructs shared synchronization data
- * and a buffer pool, and returns a CopyProducer instance initialized with these components.
+ * This method creates a shared memory via the memory manager, constructs shared synchronization data
+ * and a buffer pool, and returns a CopyProducer instance.
  *
- * @return CopyProducer instance initialized with shared synchronization data and buffer pool.
+ * @return CopyProducer instance.
  */
 CopyProducer CopyServiceIpc::create_producer()
 {
@@ -80,16 +80,24 @@ CopyProducer CopyServiceIpc::create_producer()
 /**
  * @brief Creates a CopyConsumer instance.
  *
- * This method opens the memory manager, finds shared synchronization data and a buffer pool,
- * and returns a CopyConsumer instance initialized with these components.
+ * This method opens a shared memory via the memory manager, retrieves shared synchronization data
+ * and a buffer pool. If a consumer has already been created by another process, it throws
+ * a runtime error. Otherwise, it returns a new CopyConsumer instance.
  *
- * @return CopyConsumer instance initialized with shared synchronization data and buffer pool.
+ * @return CopyConsumer instance.
+ *
+ * @throws std::runtime_error If a consumer is already created by another process.
  */
 CopyConsumer CopyServiceIpc::create_consumer()
 {
     _memory_manager.open();
 
     SharedSyncData* sync_data = _memory_manager.find<SharedSyncData>(_shared_sync_data_name);
+    if (sync_data->is_consumer_created)
+    {
+        throw std::runtime_error("Consumer is already created by another process");
+    }
+
     BufferPool* buffer_pool = _memory_manager.find<BufferPool>(_buffer_pool_name);
 
     return CopyConsumer(sync_data, buffer_pool);
