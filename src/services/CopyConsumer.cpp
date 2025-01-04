@@ -1,7 +1,6 @@
 #include "CopyConsumer.h"
 
 #include <chrono>
-#include <filesystem>
 #include <fstream>
 #include <iostream>
 
@@ -51,6 +50,8 @@ bool CopyConsumer::wait_for_filling()
 
 bool CopyConsumer::should_stop_consuming() const
 {
+    scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
+
     return _sync_data->is_produced && _buffer_pool->is_empty();
 }
 

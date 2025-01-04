@@ -74,6 +74,18 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     return *this;
 }
 
+/**
+ * @brief Creates a shared memory segment.
+ *
+ * This method creates a shared memory segment with the specified name and size.
+ *
+ * @throws std::runtime_error If the shared memory segment is already initialized or if there is an error during creation.
+ *
+ * The method performs the following steps:
+ * 1. Removes any existing shared memory segment with the same name.
+ * 2. Creates a new shared memory segment.
+ * 3. Constructs a counter and a flag to indicate if the memory is open in readonly mode.
+ */
 void SharedMemoryManager::create()
 {
     if (_memory)
@@ -97,6 +109,18 @@ void SharedMemoryManager::create()
     }
 }
 
+/**
+ * @brief Opens a shared memory segment.
+ *
+ * This method opens a shared memory segment with the specified name.
+ *
+ * @throws std::runtime_error If the shared memory segment is already initialized, if the shared memory segment is already open by another process, or if there is an error during opening.
+ *
+ * The method performs the following steps:
+ * 1. Opens the shared memory segment.
+ * 2. Finds the counter and the flag to indicate if the memory is open in readonly mode.
+ * 3. Increments the counter and sets the flag to true.
+ */
 void SharedMemoryManager::open()
 {
     if (_memory)

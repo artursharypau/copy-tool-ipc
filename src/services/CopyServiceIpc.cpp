@@ -59,6 +59,14 @@ void CopyServiceIpc::consume(const std::string& destination)
     }
 }
 
+/**
+ * @brief Creates a CopyProducer instance.
+ *
+ * This method initializes the memory manager, constructs shared synchronization data
+ * and a buffer pool, and returns a CopyProducer instance initialized with these components.
+ *
+ * @return CopyProducer instance initialized with shared synchronization data and buffer pool.
+ */
 CopyProducer CopyServiceIpc::create_producer()
 {
     _memory_manager.create();
@@ -69,6 +77,14 @@ CopyProducer CopyServiceIpc::create_producer()
     return CopyProducer(sync_data, buffer_pool);
 }
 
+/**
+ * @brief Creates a CopyConsumer instance.
+ *
+ * This method opens the memory manager, finds shared synchronization data and a buffer pool,
+ * and returns a CopyConsumer instance initialized with these components.
+ *
+ * @return CopyConsumer instance initialized with shared synchronization data and buffer pool.
+ */
 CopyConsumer CopyServiceIpc::create_consumer()
 {
     _memory_manager.open();

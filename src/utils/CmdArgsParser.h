@@ -35,6 +35,17 @@ private:
     std::string destination;
     std::string shared_memory_name;
 
+    /**
+     * @brief Extracts a substring from the given argument based on the provided tokens.
+     *
+     * This method searches for any of the specified tokens within the given argument.
+     * If a token is found, it extracts the substring that follows the delimiter.
+     *
+     * @tparam Size The size of the tokens array.
+     * @param arg The argument string to search within.
+     * @param tokens An array of tokens to search for within the argument.
+     * @return A substring that follows the delimiter if a token is found, otherwise an empty string.
+     */
     template <std::size_t Size>
     std::string get(const std::string_view arg, const std::array<std::string, Size> tokens) const
     {

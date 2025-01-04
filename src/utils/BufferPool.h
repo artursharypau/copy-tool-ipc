@@ -13,11 +13,21 @@ public:
     void release_after_produce();
     void release_after_consume();
 
+    /**
+     * @brief Acquires a buffer from the pool for producing data.
+     *
+     * @return Buffer& Reference to the buffer available for producing data.
+     */
     Buffer& acquire_for_produce()
     {
         return _pool[_write_index];
     }
 
+    /**
+     * @brief Acquires a buffer from the pool for consuming data.
+     *
+     * @return Buffer& Reference to the buffer available for consuming data.
+     */
     Buffer& acquire_for_consume()
     {
         return _pool[_read_index];
