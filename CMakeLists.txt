@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.9)
+cmake_minimum_required(VERSION 3.31)
 project(CopyToolIpcSln LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -20,9 +20,7 @@ set(BOOST_INCLUDE_LIBRARIES interprocess)
 FetchContent_GetProperties(Boost)
 
 if(NOT Boost_POPULATED)
-  FetchContent_Populate(Boost)
-
-  add_subdirectory(${boost_SOURCE_DIR} ${boost_BINARY_DIR})
+    FetchContent_MakeAvailable(Boost)
 endif()
 
 add_subdirectory(src)
