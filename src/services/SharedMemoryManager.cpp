@@ -10,15 +10,15 @@ using namespace boost::interprocess;
 
 SharedMemoryManager::SharedMemoryManager(std::string memory_name) noexcept
     : _memory(nullptr),
-      _counter(nullptr),
-      _memory_name(std::move(memory_name))
+      _memory_name(std::move(memory_name)),
+      _counter(nullptr)
 {
 }
 
 SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other) noexcept
     : _memory(std::move(other._memory)),
-      _counter(other._counter),
-      _memory_name(std::move(other._memory_name))
+      _memory_name(std::move(other._memory_name)),
+      _counter(other._counter)
 {
     other._memory = nullptr;
     other._counter = nullptr;
@@ -67,8 +67,8 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     }
 
     _memory = std::move(other._memory);
-    _counter = other._counter;
     _memory_name = std::move(other._memory_name);
+    _counter = other._counter;
 
     other._memory = nullptr;
     other._counter = nullptr;

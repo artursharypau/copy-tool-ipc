@@ -78,8 +78,8 @@ private:
     static constexpr char _counter_name[] = "COPY_TOOL_IPC_SHARED_MEMORY_COUNTER";
 
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
-    unsigned int* _counter;
     std::string _memory_name;
+    unsigned int* _counter;
 };
 
 #endif

@@ -27,39 +27,39 @@ void CopyConsumer::internal_consume(const std::string& src, std::ofstream& file)
 {
     while (true)
     {
-        if (!wait_for_filling())
         {
-            throw std::runtime_error("Consumer is cancelled due to timeout");
-        }
+            scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
 
-        if (should_stop_consuming())
-        {
-            break;
+            if (!wait_for_filling(lock))
+            {
+                throw std::runtime_error("Consumer is cancelled due to timeout");
+            }
+
+            if (should_stop_consuming())
+            {
+                break;
+            }
         }
 
         consume_buffer(src, file);
     }
 }
 
-bool CopyConsumer::wait_for_filling()
+bool CopyConsumer::wait_for_filling(scoped_lock<interprocess_mutex>& lock)
 {
-    scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
-
     return _sync_data->condition_var.wait_for(lock, std::chrono::milliseconds(30000), [this]
                                               { return !_buffer_pool->is_empty() || _sync_data->is_produced; });
 }
 
 bool CopyConsumer::should_stop_consuming() const
 {
-    scoped_lock<interprocess_mutex> lock(_sync_data->mutex);
-
     return _sync_data->is_produced && _buffer_pool->is_empty();
 }
 
 void CopyConsumer::consume_buffer(const std::string& src, std::ofstream& file)
 {
     Buffer& buffer = _buffer_pool->acquire_for_consume();
-    file.write(buffer.content.data(), buffer.size);
+    file.write(buffer.get_data(), buffer.get_size());
 
     if (file.fail())
     {

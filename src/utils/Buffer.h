@@ -10,20 +10,40 @@ typedef boost::interprocess::allocator<char, boost::interprocess::managed_shared
 class Buffer
 {
 public:
-    std::size_t size;
-    std::size_t capacity;
-    boost::interprocess::vector<char, BufferAllocator> content;
-
-    Buffer(std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager)
-        : size(0), capacity(buffer_capacity), content(manager)
+    Buffer(std::size_t capacity, boost::interprocess::managed_shared_memory::segment_manager* manager)
+        : _content(manager), _size(0)
     {
         if (capacity == 0)
         {
             throw std::invalid_argument("Buffer capacity must be greater than zero.");
         }
 
-        content.resize(capacity);
+        _content.resize(capacity);
     }
+
+    std::size_t get_size() const noexcept
+    {
+        return _size;
+    }
+
+    void set_size(std::size_t new_size) noexcept
+    {
+        _size = new_size;
+    }
+
+    std::size_t get_capacity() const noexcept
+    {
+        return _content.capacity();
+    }
+
+    char* get_data() noexcept
+    {
+        return _content.data();
+    }
+
+private:
+    boost::interprocess::vector<char, BufferAllocator> _content;
+    std::size_t _size;
 };
 
 #endif

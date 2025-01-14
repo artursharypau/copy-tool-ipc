@@ -15,7 +15,7 @@ public:
 
 private:
     void internal_consume(const std::string& src, std::ofstream& file);
-    bool wait_for_filling();
+    bool wait_for_filling(boost::interprocess::scoped_lock<boost::interprocess::interprocess_mutex>& lock);
     bool should_stop_consuming() const;
     void consume_buffer(const std::string& src, std::ofstream& file);
 

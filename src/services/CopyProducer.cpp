@@ -51,15 +51,15 @@ bool CopyProducer::wait_for_capacity()
 bool CopyProducer::produce_buffer(const std::string& src, std::ifstream& file)
 {
     Buffer& buffer = _buffer_pool->acquire_for_produce();
-    file.read(buffer.content.data(), buffer.capacity);
-    buffer.size = file.gcount();
+    file.read(buffer.get_data(), buffer.get_capacity());
+    buffer.set_size(file.gcount());
 
     if (file.fail() && !file.eof())
     {
         throw std::runtime_error("Error while reading file: " + src);
     }
 
-    if (buffer.size == 0)
+    if (buffer.get_size() == 0)
     {
         return false;
     }
