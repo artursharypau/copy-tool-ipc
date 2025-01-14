@@ -17,6 +17,11 @@ public:
     Buffer(std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager)
         : size(0), capacity(buffer_capacity), content(manager)
     {
+        if (capacity == 0)
+        {
+            throw std::invalid_argument("Buffer capacity must be greater than zero.");
+        }
+
         content.resize(capacity);
     }
 };

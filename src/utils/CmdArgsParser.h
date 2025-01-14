@@ -9,17 +9,17 @@ class CmdArgsParser
 public:
     CmdArgsParser(int argc, char* argv[]);
 
-    const std::string& get_source() const
+    const std::string& get_source() const noexcept
     {
         return source;
     }
 
-    const std::string& get_destination() const
+    const std::string& get_destination() const noexcept
     {
         return destination;
     }
 
-    const std::string& get_shared_memory_name() const
+    const std::string& get_shared_memory_name() const noexcept
     {
         return shared_memory_name;
     }

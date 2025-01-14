@@ -8,28 +8,30 @@
 
 using namespace boost::interprocess;
 
-SharedMemoryManager::SharedMemoryManager(std::string memory_name, std::size_t memory_size)
+SharedMemoryManager::SharedMemoryManager(std::string memory_name) noexcept
     : _memory(nullptr),
-      _memory_name(memory_name),
-      _memory_size(memory_size),
-      _counter(nullptr)
+      _counter(nullptr),
+      _memory_name(std::move(memory_name))
 {
 }
 
-SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other)
+SharedMemoryManager::SharedMemoryManager(SharedMemoryManager&& other) noexcept
     : _memory(std::move(other._memory)),
-      _memory_name(std::move(other._memory_name)),
-      _memory_size(other._memory_size),
-      _counter(other._counter)
+      _counter(other._counter),
+      _memory_name(std::move(other._memory_name))
 {
     other._memory = nullptr;
-    other._memory_size = 0;
     other._counter = nullptr;
 }
 
 SharedMemoryManager::~SharedMemoryManager()
 {
-    if (_memory)
+    if (!_memory)
+    {
+        return;
+    }
+
+    if (_counter)
     {
         if (*_counter == 1)
         {
@@ -44,9 +46,15 @@ SharedMemoryManager::~SharedMemoryManager()
             Logger::info("Shared memory with name: " + _memory_name + " was not released. Memory counter: " + std::to_string(*_counter));
         }
     }
+    else
+    {
+        shared_memory_object::remove(_memory_name.c_str());
+
+        Logger::warning("As counter does not exist, shared memory with name: " + _memory_name + " released");
+    }
 }
 
-SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
+SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other) noexcept
 {
     if (this == &other)
     {
@@ -59,12 +67,10 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
     }
 
     _memory = std::move(other._memory);
-    _memory_name = std::move(other._memory_name);
-    _memory_size = other._memory_size;
     _counter = other._counter;
+    _memory_name = std::move(other._memory_name);
 
     other._memory = nullptr;
-    other._memory_size = 0;
     other._counter = nullptr;
 
     return *this;
@@ -74,6 +80,7 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
  * @brief Creates a shared memory segment.
  *
  * This method creates a shared memory segment with the specified name and size.
+ * Provides a basic exception guarantee.
  *
  * @throws std::runtime_error If the shared memory segment is already initialized or if there is an error during creation.
  *
@@ -82,7 +89,7 @@ SharedMemoryManager& SharedMemoryManager::operator=(SharedMemoryManager&& other)
  * 2. Creates a new shared memory segment.
  * 3. Constructs a counter of shared memory users.
  */
-void SharedMemoryManager::create()
+void SharedMemoryManager::create(std::size_t memory_size)
 {
     if (_memory)
     {
@@ -93,7 +100,7 @@ void SharedMemoryManager::create()
     {
         shared_memory_object::remove(_memory_name.c_str());
 
-        _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(create_only, _memory_name.c_str(), _memory_size));
+        _memory = std::make_unique<managed_shared_memory>(create_only, _memory_name.c_str(), memory_size);
         _counter = construct<unsigned int>(_counter_name, 1);
 
         Logger::info("Shared memory with name: " + _memory_name + " created");
@@ -108,6 +115,7 @@ void SharedMemoryManager::create()
  * @brief Opens a shared memory segment.
  *
  * This method opens a shared memory segment with the specified name.
+ * Provides a basic exception guarantee.
  *
  * @throws std::runtime_error If the shared memory segment is already initialized or if there is an error during opening.
  *
@@ -124,7 +132,7 @@ void SharedMemoryManager::open()
 
     try
     {
-        _memory = std::make_unique<managed_shared_memory>(managed_shared_memory(open_only, _memory_name.c_str()));
+        _memory = std::make_unique<managed_shared_memory>(open_only, _memory_name.c_str());
         _counter = find<unsigned int>(_counter_name);
         ++(*_counter);
 

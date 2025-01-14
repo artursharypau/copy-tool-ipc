@@ -9,19 +9,19 @@
 class SharedMemoryManager
 {
 public:
-    SharedMemoryManager(std::string memory_name, std::size_t memory_size);
-    SharedMemoryManager(SharedMemoryManager&&);
+    explicit SharedMemoryManager(std::string memory_name) noexcept;
+    SharedMemoryManager(SharedMemoryManager&&) noexcept;
     ~SharedMemoryManager();
 
-    SharedMemoryManager& operator=(SharedMemoryManager&&);
+    SharedMemoryManager& operator=(SharedMemoryManager&& other) noexcept;
 
     SharedMemoryManager(const SharedMemoryManager&) = delete;
     SharedMemoryManager& operator=(const SharedMemoryManager&) = delete;
 
-    void create();
+    void create(std::size_t memory_size);
     void open();
 
-    boost::interprocess::managed_shared_memory::segment_manager* get_segment_manager()
+    boost::interprocess::managed_shared_memory::segment_manager* get_segment_manager() noexcept
     {
         return _memory ? _memory->get_segment_manager() : nullptr;
     }
@@ -31,6 +31,7 @@ public:
      *
      * This method constructs an object of type T in the shared memory segment managed by this SharedMemoryManager.
      * The object is constructed with the provided name and arguments.
+     * Provides a basic exception guarantee.
      *
      * @tparam T The type of the object to construct.
      * @tparam Args The types of the arguments to pass to the constructor of T.
@@ -55,6 +56,7 @@ public:
      *
      * This method finds an object of type T in the shared memory segment managed by this SharedMemoryManager.
      * The object is found with the provided name.
+     * Provides a basic exception guarantee.
      *
      * @tparam T The type of the object to find.
      * @param name The name of the object to find in the shared memory.
@@ -76,9 +78,8 @@ private:
     static constexpr char _counter_name[] = "COPY_TOOL_IPC_SHARED_MEMORY_COUNTER";
 
     std::unique_ptr<boost::interprocess::managed_shared_memory> _memory;
-    std::string _memory_name;
-    std::size_t _memory_size;
     unsigned int* _counter;
+    std::string _memory_name;
 };
 
 #endif

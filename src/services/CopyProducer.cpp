@@ -7,7 +7,7 @@
 
 using namespace boost::interprocess;
 
-CopyProducer::CopyProducer(SharedSyncData* sync_data, BufferPool* buffer_pool)
+CopyProducer::CopyProducer(SharedSyncData* sync_data, BufferPool* buffer_pool) noexcept
     : _sync_data(sync_data), _buffer_pool(buffer_pool)
 {
 }

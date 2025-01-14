@@ -6,8 +6,8 @@
 
 using namespace boost::interprocess;
 
-CopyServiceIpc::CopyServiceIpc(const std::string& shared_memory_name)
-    : _memory_manager(shared_memory_name, 4096 * 4096)
+CopyServiceIpc::CopyServiceIpc(const std::string& shared_memory_name) noexcept
+    : _memory_manager(shared_memory_name)
 {
 }
 
@@ -69,7 +69,7 @@ void CopyServiceIpc::consume(const std::string& destination)
  */
 CopyProducer CopyServiceIpc::create_producer()
 {
-    _memory_manager.create();
+    _memory_manager.create(4096 * 4096);
 
     SharedSyncData* sync_data = _memory_manager.construct<SharedSyncData>(_shared_sync_data_name);
     BufferPool* buffer_pool = _memory_manager.construct<BufferPool>(_buffer_pool_name, 32, 1024, _memory_manager.get_segment_manager());

@@ -10,15 +10,15 @@ class BufferPool
 public:
     BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity, boost::interprocess::managed_shared_memory::segment_manager* manager);
 
-    void release_after_produce();
-    void release_after_consume();
+    void release_after_produce() noexcept;
+    void release_after_consume() noexcept;
 
     /**
      * @brief Acquires a buffer from the pool for producing data.
      *
      * @return Buffer& Reference to the buffer available for producing data.
      */
-    Buffer& acquire_for_produce()
+    Buffer& acquire_for_produce() noexcept
     {
         return _pool[_write_index];
     }
@@ -28,25 +28,25 @@ public:
      *
      * @return Buffer& Reference to the buffer available for consuming data.
      */
-    Buffer& acquire_for_consume()
+    Buffer& acquire_for_consume() noexcept
     {
         return _pool[_read_index];
     }
 
-    bool is_empty() const
+    bool is_empty() const noexcept
     {
-        return _pool_size == 0;
+        return _size == 0;
     }
 
-    bool is_full() const
+    bool is_full() const noexcept
     {
-        return _pool_size == _pool_capacity;
+        return _size == _capacity;
     }
 
 private:
-    std::size_t _pool_capacity;
-    std::size_t _pool_size;
     boost::interprocess::vector<Buffer, PoolAllocator> _pool;
+    std::size_t _capacity;
+    std::size_t _size;
     std::size_t _write_index;
     std::size_t _read_index;
 };

@@ -10,7 +10,7 @@
 class CopyServiceIpc
 {
 public:
-    explicit CopyServiceIpc(const std::string& shared_memory_name);
+    explicit CopyServiceIpc(const std::string& shared_memory_name) noexcept;
 
     void copy(const std::string& source, const std::string& destination);
     void produce(const std::string& source);

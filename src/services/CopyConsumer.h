@@ -9,7 +9,7 @@
 class CopyConsumer
 {
 public:
-    CopyConsumer(SharedSyncData* sync_data, BufferPool* buffer_pool);
+    CopyConsumer(SharedSyncData* sync_data, BufferPool* buffer_pool) noexcept;
 
     void consume(const std::string& src);
 

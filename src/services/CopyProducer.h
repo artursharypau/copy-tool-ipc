@@ -9,7 +9,7 @@
 class CopyProducer
 {
 public:
-    CopyProducer(SharedSyncData* sync_data, BufferPool* buffer_pool);
+    CopyProducer(SharedSyncData* sync_data, BufferPool* buffer_pool) noexcept;
 
     void produce(const std::string& src);
 

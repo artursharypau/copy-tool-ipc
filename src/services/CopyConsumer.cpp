@@ -6,7 +6,7 @@
 
 using namespace boost::interprocess;
 
-CopyConsumer::CopyConsumer(SharedSyncData* sync_data, BufferPool* buffer_pool)
+CopyConsumer::CopyConsumer(SharedSyncData* sync_data, BufferPool* buffer_pool) noexcept
     : _sync_data(sync_data), _buffer_pool(buffer_pool)
 {
     _sync_data->is_consumer_created = true;
