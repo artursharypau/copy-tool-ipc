@@ -3,7 +3,17 @@ project(CopyToolIpcSln LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Add sanitizers for debug builds
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+
+    add_compile_options("-fsanitize=address" "-g")
+    add_link_options("-fsanitize=address")
+
+    add_compile_options(-fsanitize=undefined)
+    add_link_options(-fsanitize=undefined)
+endif()
 
 # Download and configure boost
 include(FetchContent)
