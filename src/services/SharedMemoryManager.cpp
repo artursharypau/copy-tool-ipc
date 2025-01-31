@@ -134,6 +134,12 @@ void SharedMemoryManager::open()
     {
         _memory = std::make_unique<managed_shared_memory>(open_only, _memory_name.c_str());
         _counter = find<unsigned int>(_counter_name);
+
+        if (!_counter)
+        {
+            throw std::runtime_error("Counter does not exist");
+        }
+
         ++(*_counter);
 
         Logger::info("Shared memory with name: " + _memory_name + " opened");

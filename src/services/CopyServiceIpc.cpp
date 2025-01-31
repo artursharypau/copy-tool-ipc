@@ -93,12 +93,21 @@ CopyConsumer CopyServiceIpc::create_consumer()
     _memory_manager.open();
 
     SharedSyncData* sync_data = _memory_manager.find<SharedSyncData>(_shared_sync_data_name);
+    if (!sync_data)
+    {
+        throw std::runtime_error("Shared sync data does not exist");
+    }
+
     if (sync_data->is_consumer_created)
     {
         throw std::runtime_error("Consumer is already created by another process");
     }
 
     BufferPool* buffer_pool = _memory_manager.find<BufferPool>(_buffer_pool_name);
+    if (!buffer_pool)
+    {
+        throw std::runtime_error("Buffer pool does not exist");
+    }
 
     return CopyConsumer(sync_data, buffer_pool);
 }

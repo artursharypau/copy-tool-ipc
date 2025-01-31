@@ -33,9 +33,12 @@ void BufferPool::release_after_produce() noexcept
     {
         _read_index = (_read_index + 1) % _capacity;
     }
+    else
+    {
+        ++_size;
+    }
 
     _write_index = (_write_index + 1) % _capacity;
-    ++_size;
 }
 
 /**
