@@ -1,2 +1,12 @@
-file(GLOB_RECURSE COPY_TOOl_IPC_SRC "*.cpp")
-add_executable(CopyToolIpc ${COPY_TOOl_IPC_SRC})
+add_executable(
+    CopyToolIpc
+    CopyToolIpc.cpp
+    utils/CmdArgsParser.cpp
+    utils/BufferPool.cpp
+    services/SharedMemoryManager.cpp
+    services/CopyProducer.cpp
+    services/CopyConsumer.cpp
+    services/CopyServiceIpc.cpp
+)
+
+target_link_libraries(CopyToolIpc PRIVATE Boost::interprocess)
